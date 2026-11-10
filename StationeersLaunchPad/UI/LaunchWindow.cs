@@ -75,7 +75,12 @@ public static class LaunchWindow
         DrawHeader(active, missing, wait, input, buttonHeight, ref action);
         var picked = PackGallery.Draw("##launchgallery", manager, modList,
           new Vector2(ImGui.GetContentRegionAvail().x, galleryHeight), false, out _, enabled: !locked,
-          onMenuCard: () => action = LaunchAction.OpenMenu);
+          onMenuCard: () => action = LaunchAction.OpenMenu,
+          onDoubleClick: pack =>
+          {
+            if (input && pack == manager.ActiveProfile && manager.GetMissingMods(pack, modList).Count == 0)
+              action = LaunchAction.Continue;
+          });
         if (picked != null && manager.ApplyProfile(picked.Name, modList))
         {
           changed = true;
