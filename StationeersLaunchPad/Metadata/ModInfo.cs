@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using StationeersLaunchPad.Sources;
 
 namespace StationeersLaunchPad.Metadata;
@@ -52,9 +54,22 @@ public class ModInfo
       OrderInvalid |= !after.IsValid;
 
     Assemblies.AddRange(Directory.GetFiles(
-      DirectoryPath, "*.dll", SearchOption.AllDirectories));
+      DirectoryPath, "*.dll", SearchOption.AllDirectories).Where(IsManagedAssembly));
     AssetBundles.AddRange(Directory.GetFiles(
       DirectoryPath, "*.assets", SearchOption.AllDirectories));
+  }
+
+  private static bool IsManagedAssembly(string path)
+  {
+    try
+    {
+      AssemblyName.GetAssemblyName(path);
+      return true;
+    }
+    catch (BadImageFormatException)
+    {
+      return false;
+    }
   }
 
   public bool Satisfies(ModReference modRef)
