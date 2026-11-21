@@ -81,7 +81,7 @@ public static class LaunchWindow
             if (input && pack == manager.ActiveProfile && manager.GetMissingMods(pack, modList).Count == 0)
               action = LaunchAction.Continue;
           });
-        if (picked != null && manager.ApplyProfile(picked.Name, modList))
+        if (picked != null && picked != active && manager.ApplyProfile(picked.Name, modList))
         {
           changed = true;
           switched = true;

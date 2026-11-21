@@ -12,6 +12,10 @@ public static class PackGallery
   private static ModList indexedModList;
   private static IReadOnlyDictionary<string, ModInfo> modIndex;
 
+  private const float DoubleClickSeconds = 0.4f;
+  private static ProfileData lastClicked;
+  private static float lastClickTime;
+
   public static float CardWidth(float height)
   {
     var (imageHeight, _) = Metrics(height);
@@ -126,8 +130,21 @@ public static class PackGallery
     var max = min + new Vector2(width, height);
     var clicked = ImGui.InvisibleButton("##card", new Vector2(width, height));
     var hovered = ImGui.IsItemHovered();
-    if (hovered && ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left))
-      onDoubleClick?.Invoke(pack);
+    // ImGui.IsMouseDoubleClicked never fired on the splash, so two finished clicks on the same card count
+    if (clicked)
+    {
+      var now = Time.unscaledTime;
+      if (pack == lastClicked && now - lastClickTime < DoubleClickSeconds)
+      {
+        lastClicked = null;
+        onDoubleClick?.Invoke(pack);
+      }
+      else
+      {
+        lastClicked = pack;
+        lastClickTime = now;
+      }
+    }
     var isActive = pack == active;
     var isServer = ProfileManager.IsServerPack(pack);
     var missing = manager.GetMissingMods(pack, modList).Count;
