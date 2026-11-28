@@ -43,6 +43,10 @@ public static class RocketBar
   private static float lastHeight;
   private static int lastFrame = -100;
 
+  private static Rocket lastRocket;
+  private static float boomStart = -1f;
+  private static Vector2 boomAt;
+
   private static float diveStart = -1f;
   private static Vector2 diveFrom;
   private static float diveAngle;
@@ -82,11 +86,21 @@ public static class RocketBar
 
     var h = RocketHeight;
     var half = h * Aspect / 2f;
+    var now = UnityEngine.Time.unscaledTime;
+    if (rocket == Rocket.Pad && lastRocket == Rocket.Burn && UnityEngine.Time.frameCount - lastFrame <= 5)
+    {
+      boomStart = now;
+      boomAt = lastCenter;
+    }
+    lastRocket = rocket;
     var shown = ride.Next(fraction);
     // the nose is the head of the bar, the whole rocket stays inside it
     var center = new Vector2(Mathf.Lerp(min.x + half * 2f, max.x, shown) - half, (min.y + max.y) / 2f);
     Fill(drawList, min, max, center.x - half + h * 0.3f);
-    DrawShip(drawList, center, 0f, h, rocket);
+    if (boomStart >= 0f && now - boomStart < BoomSeconds)
+      DrawBoom(ImGui.GetForegroundDrawList(), boomAt, h, (now - boomStart) / BoomSeconds);
+    else
+      DrawShip(drawList, center, 0f, h, rocket);
   }
 
   public static void DrawLoop()
