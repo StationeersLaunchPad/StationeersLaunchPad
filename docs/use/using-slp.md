@@ -63,6 +63,10 @@ Some mods offer a beta: a separate Workshop item with the next version, for play
 
 Once it's there, **Use beta** switches between the two. SLP never loads both: with the box ticked the beta loads in place of the stable version, untick it to go back. Switching subscribes or unsubscribes the beta on the Workshop for you, and works only before the mods load.
 
+<div class="slp-video">
+  <iframe src="https://www.youtube-nocookie.com/embed/Kd3bZ56MGLY" title="Switching a mod to its beta in SLP" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+</div>
+
 Modders: see `BetaProgram` and `IsBetaProgramMod` in the [mod structure](../modding/structure.md).
 
 ## Saves
