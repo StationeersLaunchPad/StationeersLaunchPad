@@ -7,8 +7,9 @@ namespace StationeersLaunchPad.UI;
 // climbs off the screen during the start countdown and dives into Load Mods when the menu opens
 public static class RocketBar
 {
-  private const float Aspect = 256f / 59f;
-  private const float NozzleY = 0.2f;
+  private static float Aspect => Christmas.Active ? 339f / 120f : 256f / 59f;
+  private static readonly float[] RocketNozzles = [-0.2f, 0.2f];
+  private static readonly float[] SleighNozzles = [-0.088f, 0.129f];
 
   private static readonly Color FlameOuter = LaunchPadTheme.Hex(0xF47A2A);
   private static readonly Color FlameInner = LaunchPadTheme.Hex(0xFFD35A);
@@ -59,7 +60,8 @@ public static class RocketBar
   public static bool Diving => diveStart >= 0f;
 
   public static float RowHeight => Mathf.Max(ImGui.GetTextLineHeight(), RocketHeight + 2f);
-  private static float RocketHeight => Mathf.Round(ImGui.GetTextLineHeight() * 1.1f);
+  // the sack takes a third of the sleigh's height
+  private static float RocketHeight => Mathf.Round(ImGui.GetTextLineHeight() * (Christmas.Active ? 1.65f : 1.1f));
 
   // the bar with the rocket as its head, the full content width
   public static void Draw(float fraction, Rocket rocket, bool indeterminate = false)
@@ -204,7 +206,9 @@ public static class RocketBar
 
   private static void Fill(ImDrawListPtr drawList, Vector2 min, Vector2 max, float toX)
   {
-    if (toX > min.x + 1f)
+    if (toX > min.x + 1f && Christmas.Active)
+      Christmas.CandyFill(drawList, min, new Vector2(Mathf.Min(toX, max.x), max.y));
+    else if (toX > min.x + 1f)
       drawList.AddRectFilled(min, new Vector2(Mathf.Min(toX, max.x), max.y), U32(LaunchPadTheme.Accent), (max.y - min.y) / 2f);
   }
 
@@ -283,14 +287,17 @@ public static class RocketBar
     };
     var half = Aspect / 2f;
     var tail = -half + 0.02f;
-    foreach (var y in flame > 0f ? new[] { -NozzleY, NozzleY } : [])
+    var (sprite, nozzles, spread) = Christmas.Active
+      ? (ModImages.SleighImage, SleighNozzles, 0.6f)
+      : (ModImages.RocketImage, RocketNozzles, 1f);
+    foreach (var y in flame > 0f ? nozzles : [])
     {
-      drawList.AddTriangleFilled(Local(center, angle, h, tail, y - 0.17f), Local(center, angle, h, tail - flame, y),
-        Local(center, angle, h, tail, y + 0.17f), U32(FlameOuter));
-      drawList.AddTriangleFilled(Local(center, angle, h, tail, y - 0.09f), Local(center, angle, h, tail - flame * 0.55f, y),
-        Local(center, angle, h, tail, y + 0.09f), U32(FlameInner));
+      drawList.AddTriangleFilled(Local(center, angle, h, tail, y - 0.17f * spread), Local(center, angle, h, tail - flame, y),
+        Local(center, angle, h, tail, y + 0.17f * spread), U32(FlameOuter));
+      drawList.AddTriangleFilled(Local(center, angle, h, tail, y - 0.09f * spread), Local(center, angle, h, tail - flame * 0.55f, y),
+        Local(center, angle, h, tail, y + 0.09f * spread), U32(FlameInner));
     }
-    if (ModImages.TryGetBuiltIn(ModImages.RocketImage, out var id, out _))
+    if (ModImages.TryGetBuiltIn(sprite, out var id, out _))
       drawList.AddImageQuad(id,
         Local(center, angle, h, -half, -0.5f), Local(center, angle, h, half, -0.5f),
         Local(center, angle, h, half, 0.5f), Local(center, angle, h, -half, 0.5f),
@@ -304,7 +311,9 @@ public static class RocketBar
     lastFrame = UnityEngine.Time.frameCount;
     var mouse = ImGui.GetMousePos();
     if ((mouse - center).magnitude < h * half)
-      ImGuiHelper.TextTooltip("Ground crew reminder: don't stand in the exhaust. It's not a bastu.");
+      ImGuiHelper.TextTooltip(Christmas.Active
+        ? "CH4 + 2 O2 -> CO2 + 2 H2O = Ho3"
+        : "Ground crew reminder: don't stand in the exhaust. It's not a bastu.");
   }
 
   private static uint U32(Color color) => ImGui.ColorConvertFloat4ToU32((Vector4)color);
