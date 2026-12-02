@@ -29,12 +29,13 @@ public static class LaunchWindow
     profileChanged = false;
     var input = status == null && !RocketBar.Diving && !SlpDialog.Open && (stage == LoadStage.Configuring || stage == LoadStage.Loaded);
     var action = LaunchAction.None;
+    var number = input ? PressedNumber() : 0;
 
     if (input && (ImGui.IsKeyPressed(ImGuiKey.Space, false) || ImGui.IsKeyPressed(ImGuiKey.UpArrow, false)))
       action = LaunchAction.Continue;
     else if (input && (ImGui.IsKeyPressed(ImGuiKey.Escape, false) || Input.GetKeyDown(KeyCode.P)))
       wait.Auto = !wait.Auto;
-    else if (input && (Input.GetKeyDown(KeyCode.M) || ImGui.IsKeyPressed(ImGuiKey.DownArrow, false)))
+    else if (number == 1 || input && (Input.GetKeyDown(KeyCode.M) || ImGui.IsKeyPressed(ImGuiKey.DownArrow, false)))
       action = LaunchAction.OpenMenu;
     // unadvertised: the arrows steer the countdown
     else if (input && wait.Auto && ImGui.IsKeyPressed(ImGuiKey.LeftArrow))
@@ -81,6 +82,10 @@ public static class LaunchWindow
             if (input && pack == manager.ActiveProfile && manager.GetMissingMods(pack, modList).Count == 0)
               action = LaunchAction.Continue;
           });
+        // the number keys follow the cards, 1 is the menu card
+        if (number > 1 && !locked)
+          picked ??= manager.ShownBuiltInPacks.Concat(manager.UserPacks).Concat(manager.ServerPacks)
+            .ElementAtOrDefault(number - 2);
         if (picked != null && picked != active && manager.ApplyProfile(picked.Name, modList))
         {
           changed = true;
@@ -106,6 +111,14 @@ public static class LaunchWindow
     });
     profileChanged = changed;
     return action;
+  }
+
+  private static int PressedNumber()
+  {
+    for (var n = 1; n <= 9; n++)
+      if (Input.GetKeyDown(KeyCode.Alpha0 + n) || Input.GetKeyDown(KeyCode.Keypad0 + n))
+        return n;
+    return 0;
   }
 
   private static void DrawHeader(ProfileData active, List<ProfileModEntry> missing, StageWait wait, bool input,
