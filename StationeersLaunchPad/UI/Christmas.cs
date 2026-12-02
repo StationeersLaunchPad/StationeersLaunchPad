@@ -6,7 +6,8 @@ namespace StationeersLaunchPad.UI;
 
 public static class Christmas
 {
-  public static bool Active => DateTime.Today is { Month: 12, Day: <= 26 };
+  public static bool Active =>
+    Configs.DisableSeasonalEvents?.Value != true && DateTime.Today is { Month: 12 } or { Month: 1, Day: <= 6 };
 
   private static readonly Color Red = LaunchPadTheme.Hex(0xD7263D);
   private static readonly Color White = LaunchPadTheme.Hex(0xF4F4F4);
