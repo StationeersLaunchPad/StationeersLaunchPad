@@ -57,6 +57,7 @@ public static class Configs
   public static ConfigEntry<bool> LinuxPathPatch;
   public static ConfigEntry<bool> CompactConfigPanel;
   public static ConfigEntry<UiAccentColor> UiAccent;
+  public static ConfigEntry<bool> DisableSeasonalEvents;
   public static ConfigEntry<bool> RepoCheckUpdates;
   public static ConfigEntry<int> RepoUpdateFrequency;
   public static ConfigEntry<int> RepoFetchTimeout;
@@ -368,6 +369,13 @@ public static class Configs
       UiAccentColor.Orange,
       new ConfigDescription(
         "Accent color for LaunchPad controls."
+      )
+    );
+    DisableSeasonalEvents = config.Bind(
+      new ConfigDefinition("Appearance", "DisableSeasonalEvents"),
+      false,
+      new ConfigDescription(
+        "Turn off seasonal decorations like the Christmas look."
       )
     );
     Sorted = new SortedConfigFile(config);

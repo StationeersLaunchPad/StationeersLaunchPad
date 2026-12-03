@@ -12,6 +12,10 @@ public static class PackGallery
   private static ModList indexedModList;
   private static IReadOnlyDictionary<string, ModInfo> modIndex;
 
+  private const float DoubleClickSeconds = 0.4f;
+  private static ProfileData lastClicked;
+  private static float lastClickTime;
+
   public static float CardWidth(float height)
   {
     var (imageHeight, _) = Metrics(height);
@@ -26,7 +30,8 @@ public static class PackGallery
 
   // returns the clicked pack if it isn't the active one. onMenuCard adds the SLP menu card up front
   public static ProfileData Draw(string id, ProfileManager manager, ModList modList, Vector2 size,
-    bool newCard, out bool newClicked, bool enabled = true, Action onMenuCard = null)
+    bool newCard, out bool newClicked, bool enabled = true, Action onMenuCard = null,
+    Action<ProfileData> onDoubleClick = null)
   {
     newClicked = false;
     if (!ReferenceEquals(indexedModList, modList))
@@ -77,20 +82,20 @@ public static class PackGallery
     {
       Gap(menuDivider);
       menuDivider = false;
-      if (DrawCard(manager, modList, pack, active, cardWidth, cardHeight))
+      if (DrawCard(manager, modList, pack, active, cardWidth, cardHeight, onDoubleClick))
         picked = pack;
     }
     if (manager.OneStart is { } oneStart)
     {
       Gap(true);
-      DrawCard(manager, modList, oneStart, active, cardWidth, cardHeight);
+      DrawCard(manager, modList, oneStart, active, cardWidth, cardHeight, onDoubleClick);
     }
     var divide = true;
     foreach (var pack in manager.UserPacks)
     {
       Gap(divide);
       divide = false;
-      if (DrawCard(manager, modList, pack, active, cardWidth, cardHeight))
+      if (DrawCard(manager, modList, pack, active, cardWidth, cardHeight, onDoubleClick))
         picked = pack;
     }
     divide = true;
@@ -98,7 +103,7 @@ public static class PackGallery
     {
       Gap(divide);
       divide = false;
-      if (DrawCard(manager, modList, pack, active, cardWidth, cardHeight))
+      if (DrawCard(manager, modList, pack, active, cardWidth, cardHeight, onDoubleClick))
         picked = pack;
     }
     if (newCard)
@@ -113,7 +118,7 @@ public static class PackGallery
   }
 
   private static bool DrawCard(ProfileManager manager, ModList modList, ProfileData pack, ProfileData active,
-    float width, float height)
+    float width, float height, Action<ProfileData> onDoubleClick)
   {
     var style = ImGui.GetStyle();
     var (imageHeight, _) = Metrics(height);
@@ -125,6 +130,21 @@ public static class PackGallery
     var max = min + new Vector2(width, height);
     var clicked = ImGui.InvisibleButton("##card", new Vector2(width, height));
     var hovered = ImGui.IsItemHovered();
+    // ImGui.IsMouseDoubleClicked never fired on the splash, so two finished clicks on the same card count
+    if (clicked)
+    {
+      var now = Time.unscaledTime;
+      if (pack == lastClicked && now - lastClickTime < DoubleClickSeconds)
+      {
+        lastClicked = null;
+        onDoubleClick?.Invoke(pack);
+      }
+      else
+      {
+        lastClicked = pack;
+        lastClickTime = now;
+      }
+    }
     var isActive = pack == active;
     var isServer = ProfileManager.IsServerPack(pack);
     var missing = manager.GetMissingMods(pack, modList).Count;
@@ -175,7 +195,8 @@ public static class PackGallery
         : pack.Name == ProfileManager.VanillaPlusName ? "Vanilla+: the game with only your clientside mods."
         : isServer ? $"{pack.Name}: the mods of {pack.ServerName}, plus your clientside mods."
         : manager.IsOneStart(pack) ? ProfilePanel.OneStartText(manager)
-        : isActive ? $"{pack.Name} is the active pack." : $"Switch to {pack.Name}.",
+        : (isActive ? $"{pack.Name} is the active pack." : $"Switch to {pack.Name}.")
+          + (onDoubleClick != null && missing == 0 ? " Double-click to start." : ""),
         400f);
     ImGui.PopID();
     return clicked;
