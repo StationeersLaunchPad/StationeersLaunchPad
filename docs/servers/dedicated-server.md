@@ -8,7 +8,7 @@ Servers don't use packs, they load `modconfig.xml` as it is.
 1. Extract [BepInEx 5.4](https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip) into the server folder, next to `rocketstation_DedicatedServer.exe`.
 2. Extract the `server` zip from the [latest release](https://github.com/StationeersLaunchPad/StationeersLaunchPad/releases/latest) into `BepInEx/plugins`.
 3. On your PC, make a pack with the server's mods and [export the server package](#exporting-the-server-package).
-4. Stop the server, back up the world, and extract the package into the server folder.
+4. [Import the package](#importing-the-server-package) on the server.
 
 Auto-update is off on servers by default.
 
@@ -26,6 +26,25 @@ Your clientside mods are left out, the server doesn't need them. Mods you don't 
 ![The Mod Packs tab](../assets/ui/mod-packs-page.webp){ .slp-shot }
 
 The console command `slp modpkg` does the same.
+
+## Importing the server package
+
+The zip contains a `mods` folder and a `modconfig.xml`:
+
+```
+modpkg_2026-12-20_17-35-00-000.zip
+├── mods/
+│   ├── Workshop_1234567890/
+│   └── Local_MyMod/
+└── modconfig.xml
+```
+
+1. Stop the server and back up the world.
+2. In the server folder (next to `rocketstation_DedicatedServer.exe`), delete the old `mods` folder and `modconfig.xml` if there are any.
+3. Extract the zip into the server folder, so you end up with `mods/` and `modconfig.xml` next to the exe. Don't extract it into a subfolder like `modpkg_.../`.
+4. Start the server and check the console that the mods load.
+
+Players need the same mods as the server. With [ShareModList](#let-players-save-your-mods) on they can save them as a pack when they join, otherwise they have to install the same mods themselves.
 
 ## With SSUI
 
