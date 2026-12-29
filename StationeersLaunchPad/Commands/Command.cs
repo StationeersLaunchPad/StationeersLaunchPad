@@ -337,6 +337,7 @@ public class RootCommand : SubCommand
     new LoadToCommand(),
     new ExitCommand(),
     new Slp2ProbeCommand(),
+    new SLPDebugCommand()
   ];
   private static readonly SubCommand[] InGameCommands =
   [
